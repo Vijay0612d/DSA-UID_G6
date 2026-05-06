@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexSearch — AI-Powered Search Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════════
+       CSS VARIABLES & RESET
+    ══════════════════════════════════════════ */
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a26;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0f0f8;
+      --muted: #7a7a99;
+      --accent: #6c63ff;
+      --accent2: #ff6b8a;
+      --accent3: #00d4aa;
+      --glow: rgba(108,99,255,0.3);
+      --card-r: 16px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+ 
+    /* DREAM MODE variables */
+    .dream-mode {
+      --bg: #0a001a;
+      --surface: #110025;
+      --surface2: #1a003a;
+      --border: rgba(180,100,255,0.15);
+      --text: #f5e6ff;
+      --muted: #a07cc0;
+      --accent: #c084fc;
+      --accent2: #f472b6;
+      --accent3: #67e8f9;
+      --glow: rgba(192,132,252,0.4);
+    }
+ 
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.6s ease, color 0.3s ease;
+    }
+ 
+    /* ══════════════════════════════════════════
+       ANIMATED BACKGROUND
+    ══════════════════════════════════════════ */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+ 
+    .dream-mode #bg-canvas { opacity: 0.8; }
+ 
+    /* ══════════════════════════════════════════
+       LAYOUT SHELL
+    ══════════════════════════════════════════ */
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+ 
+    /* ══════════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════════ */
+    #header {
+      padding: 36px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end; /* Aligns controls to the right */
+      gap: 16px;
+    }
+ 
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+ 
+    /* Stats pill */
+    #stats-pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+ 
+    #stats-pill span { color: var(--accent3); }
+ 
+    /* Dream mode toggle */
+    #dream-toggle {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 14px 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.3s ease;
+    }
+ 
+    #dream-toggle:hover { border-color: var(--accent); color: var(--text); }
+ 
+    .dream-mode #dream-toggle {
+      background: linear-gradient(135deg, rgba(192,132,252,0.15), rgba(244,114,182,0.1));
+      border-color: rgba(192,132,252,0.4);
+      color: var(--accent);
+    }
+ 
+    .toggle-dot {
+      width: 20px; height: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      transition: all 0.3s ease;
+    }
+ 
+    .dream-mode .toggle-dot {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: transparent;
+    }
+ 
+    /* ══════════════════════════════════════════
+       HERO / SEARCH AREA
+    ══════════════════════════════════════════ */
+    #hero {
+      text-align: center;
+      padding: 60px 0 40px;
+      transition: all 0.5s ease;
+    }
+ 
+    #hero.compact {
+      padding: 30px 0 24px;
+    }
+ 
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      opacity: 0.8;
+    }
+ 
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+ 
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+ 
+    .dream-mode .hero-title .gradient-text {
+      background: linear-gradient(135deg, #c084fc 0%, #f472b6 50%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+ 
+    .hero-sub {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 36px;
+      line-height: 1.6;
+    }
+ 
+    #hero.compact .hero-sub,
+    #hero.compact .hero-title,
+    #hero.compact .hero-eyebrow { display: none; }
+ 
+    /* ══════════════════════════════════════════
+       SEARCH BAR
+    ══════════════════════════════════════════ */
+    #search-wrap {
+      position: relative;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+ 
+    #search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      padding: 4px 4px 4px 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 0 0 var(--glow);
+    }
+ 
+    #search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--glow);
+    }
+ 
+    #search-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--text);
+      padding: 10px 0;
+      caret-color: var(--accent);
+    }
+ 
+    #search-input::placeholder { color: var(--muted); }
+ 
+    #search-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 100px;
+      width: 44px; height: 44px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px var(--glow);
+    }
+ 
+    #search-btn:hover { transform: scale(1.05); }
+    #search-btn:active { transform: scale(0.97); }
+    #search-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+ 
+    #search-btn svg { width: 18px; height: 18px; fill: white; }
+ 
+    /* Loading spinner inside button */
+    .btn-spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+ 
+    @keyframes spin { to { transform: rotate(360deg); } }
+ 
+    /* ══════════════════════════════════════════
+       AUTOCOMPLETE DROPDOWN
+    ══════════════════════════════════════════ */
+    #autocomplete-list {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0; right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      z-index: 100;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+      display: none;
+    }
+ 
+    #autocomplete-list.open { display: block; }
+ 
+    .ac-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s, color 0.15s;
+      border-bottom: 1px solid var(--border);
+    }
+ 
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item.active { background: var(--surface2); color: var(--text); }
+ 
+    .ac-icon { font-size: 12px; opacity: 0.5; }
+ 
+    .ac-match { color: var(--accent); font-weight: 600; }
+ 
+    /* ══════════════════════════════════════════
+       SEARCH META (cached / timing)
+    ══════════════════════════════════════════ */
+    #search-meta {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 12px;
+      height: 16px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+ 
+    #search-meta.visible { opacity: 1; }
+ 
+    .meta-cached { color: var(--accent3); }
+    .meta-fresh { color: var(--accent); }
+ 
+    /* ══════════════════════════════════════════
+       DSA INFO STRIP
+    ══════════════════════════════════════════ */
+    #dsa-strip {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 28px 0 0;
+    }
+ 
+    .dsa-tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+ 
+    .dsa-tag .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent3);
+    }
+ 
+    /* ══════════════════════════════════════════
+       ERROR MESSAGE
+    ══════════════════════════════════════════ */
+    #error-msg {
+      display: none;
+      text-align: center;
+      padding: 24px;
+      margin-top: 32px;
+      background: rgba(255,107,138,0.07);
+      border: 1px solid rgba(255,107,138,0.2);
+      border-radius: var(--card-r);
+      color: var(--accent2);
+      font-size: 14px;
+    }
+ 
+    #error-msg.show { display: block; }
+ 
+    /* ══════════════════════════════════════════
+       RESULTS SECTION
+    ══════════════════════════════════════════ */
+    #results-section {
+      margin-top: 36px;
+    }
+ 
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+ 
+    .results-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+ 
+    .results-count {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+ 
+    /* ══════════════════════════════════════════
+       RESULT CARDS — NORMAL MODE
+    ══════════════════════════════════════════ */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-r);
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlideUp 0.4s ease both;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      text-decoration: none;
+      color: inherit;
+    }
+ 
+    .result-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px var(--accent);
+    }
+ 
+    .result-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--glow), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+ 
+    .result-card:hover::before { opacity: 1; }
+ 
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+ 
+    .result-card:nth-child(1) { animation-delay: 0.05s; }
+    .result-card:nth-child(2) { animation-delay: 0.10s; }
+    .result-card:nth-child(3) { animation-delay: 0.15s; }
+    .result-card:nth-child(4) { animation-delay: 0.20s; }
+    .result-card:nth-child(5) { animation-delay: 0.25s; }
+ 
+    .result-rank {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 32px; height: 32px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+ 
+    .result-card:nth-child(1) .result-rank { color: #ffd700; border-color: rgba(255,215,0,0.3); }
+    .result-card:nth-child(2) .result-rank { color: #c0c0c0; border-color: rgba(192,192,192,0.3); }
+    .result-card:nth-child(3) .result-rank { color: #cd7f32; border-color: rgba(205,127,50,0.3); }
+ 
+    .result-thumb {
+      width: 64px; height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+ 
+    .result-thumb-placeholder {
+      width: 64px; height: 64px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 22px;
+    }
+ 
+    .result-body { flex: 1; min-width: 0; }
+ 
+    .result-title {
+      font-family: var(--font-head);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+ 
+    .result-card:hover .result-title { color: var(--accent); }
+ 
+    .result-url {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--accent3);
+      margin-bottom: 8px;
+      opacity: 0.7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+ 
+    .result-summary {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+ 
+    .result-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+ 
+    .score-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(108,99,255,0.12);
+      border: 1px solid rgba(108,99,255,0.2);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+ 
+    .wiki-badge {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+ 
+    /* ══════════════════════════════════════════
+       DREAM MODE CARDS
+    ══════════════════════════════════════════ */
+    .dream-mode .result-card {
+      background: linear-gradient(135deg, rgba(17,0,37,0.9), rgba(26,0,58,0.9));
+      border-color: rgba(192,132,252,0.15);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+ 
+    .dream-mode .result-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 40px rgba(192,132,252,0.2), 0 0 0 1px var(--accent);
+    }
+ 
+    .dream-mode .result-card::before {
+      background: linear-gradient(135deg, rgba(192,132,252,0.08), rgba(244,114,182,0.05));
+    }
+ 
+    /* Dream mode — full-bleed image cards */
+    .dream-mode .result-card.has-image {
+      padding: 0;
+      overflow: hidden;
+      flex-direction: column;
+      gap: 0;
+    }
+ 
+    .dream-mode .result-card.has-image .dream-img-wrap {
+      position: relative;
+      height: 160px;
+      overflow: hidden;
+    }
+ 
+    .dream-mode .result-card.has-image .dream-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.7) saturate(1.2);
+    }
+ 
+    .dream-mode .result-card.has-image .dream-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, var(--surface) 100%);
+    }
+ 
+    .dream-mode .result-card.has-image .result-rank {
+      position: absolute;
+      top: 12px; left: 12px;
+      margin: 0;
+    }
+ 
+    .dream-mode .result-card.has-image .result-body { padding: 16px 20px 20px; }
+ 
+    .dream-mode .result-card.has-image .result-thumb,
+    .dream-mode .result-card.has-image .result-thumb-placeholder { display: none; }
+ 
+    /* Dream mode particles */
+    .dream-mode #bg-canvas { opacity: 0.9; }
+ 
+    /* ══════════════════════════════════════════
+       SKELETON LOADING
+    ══════════════════════════════════════════ */
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-r);
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+ 
+    .skel {
+      background: linear-gradient(90deg, var(--surface2) 25%, rgba(255,255,255,0.04) 50%, var(--surface2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 8px;
+    }
+ 
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+ 
+    .skel-rank { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; margin-top: 2px; }
+    .skel-img { width: 64px; height: 64px; border-radius: 10px; flex-shrink: 0; }
+    .skel-body { flex: 1; }
+    .skel-title { height: 20px; width: 60%; margin-bottom: 8px; }
+    .skel-url { height: 11px; width: 40%; margin-bottom: 10px; }
+    .skel-text { height: 12px; width: 100%; margin-bottom: 5px; }
+    .skel-text.w80 { width: 80%; }
+    .skel-text.w65 { width: 65%; }
+ 
+    /* ══════════════════════════════════════════
+       EMPTY STATE
+    ══════════════════════════════════════════ */
+    #empty-state {
+      text-align: center;
+      padding: 72px 20px;
+    }
+ 
+    .empty-glyph {
+      font-size: 56px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+ 
+    .empty-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+ 
+    .empty-sub { font-size: 14px; color: var(--muted); opacity: 0.7; max-width: 300px; margin: 0 auto; }
+ 
+    /* ══════════════════════════════════════════
+       DREAM MODE BANNER
+    ══════════════════════════════════════════ */
+    #dream-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(192,132,252,0.12), rgba(244,114,182,0.08));
+      border: 1px solid rgba(192,132,252,0.25);
+      border-radius: var(--card-r);
+      padding: 14px 20px;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+ 
+    .dream-mode #dream-banner { display: block; }
+ 
+    .dream-banner-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+ 
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    #footer {
+      text-align: center;
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      opacity: 0.6;
+    }
+ 
+    /* ══════════════════════════════════════════
+       DREAM MODE — STAR / PARTICLE ANIMATION
+    ══════════════════════════════════════════ */
+    @keyframes dreamFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+ 
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 600px) {
+      #header { flex-wrap: wrap; }
+      .result-thumb, .result-thumb-placeholder { width: 48px; height: 48px; }
+    }
+  </style>
+</head>
+<body>
+ 
+<canvas id="bg-canvas"></canvas>
+ 
+<div id="app">
+ 
+  <header id="header">
+    <div class="header-controls">
+      <div id="stats-pill">
+        Docs: <span id="stat-docs">0</span> &nbsp;·&nbsp;
+        Index: <span id="stat-index">0</span> &nbsp;·&nbsp;
+        Cache: <span id="stat-cache">0</span>
+      </div>
+      <button id="dream-toggle" onclick="toggleDream()">
+        <span class="toggle-dot">✦</span>
+        Dream
+      </button>
+    </div>
+  </header>
+ 
+  <section id="hero">
+    <p class="hero-eyebrow">AI-Powered · Wikipedia · TF-IDF Ranking</p>
+    <h1 class="hero-title">
+      Search the <span class="gradient-text">knowledge</span><br/>of the world
+    </h1>
+    <p class="hero-sub">
+      Enter any topic. We fetch Wikipedia live, index it using an Inverted Index,
+      rank with TF-IDF, and return the 5 most relevant results.
+    </p>
+ 
+    <div id="search-wrap">
+      <div id="search-box">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search anything… e.g. quantum computing"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="search-btn" onclick="doSearch()">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5A6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5S14 7.01 14 9.5S11.99 14 9.5 14z"/>
+          </svg>
+        </button>
+      </div>
+      <div id="autocomplete-list"></div>
+    </div>
+ 
+    <div id="search-meta"></div>
+ 
+    <div id="dsa-strip">
+      <span class="dsa-tag"><span class="dot"></span> Inverted Index</span>
+      <span class="dsa-tag"><span class="dot"></span> TF-IDF Ranking</span>
+      <span class="dsa-tag"><span class="dot"></span> Trie Autocomplete</span>
+      <span class="dsa-tag"><span class="dot"></span> Query Caching</span>
+      <span class="dsa-tag"><span class="dot"></span> Wikipedia API</span>
+    </div>
+  </section>
+ 
+  <div id="dream-banner">
+    <div class="dream-banner-title">✦ Dream Mode Active</div>
+    Experience search as a living, breathing universe. Results float in a starfield — your curiosity, visualised.
+  </div>
+ 
+  <div id="error-msg"></div>
+ 
+  <section id="results-section" style="display:none">
+    <div class="results-header">
+      <span class="results-label">Top Results</span>
+      <span class="results-count" id="results-count">0 results</span>
+    </div>
+    <div id="results-list"></div>
+  </section>
+ 
+  <div id="empty-state">
+    <div class="empty-glyph">🔍</div>
+    <div class="empty-title">Start exploring</div>
+    <p class="empty-sub">Type a topic above and press Enter or click the search button.</p>
+  </div>
+ 
+  <footer id="footer">
+    NexSearch · AI-Powered Mini Search Engine · DSA Project · Wikipedia Data
+  </footer>
+</div>
+ 
+<script>
+// ══════════════════════════════════════════
+// BACKGROUND CANVAS (stars / particles)
+// ══════════════════════════════════════════
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let dreamMode = false;
+let animFrame;
+ 
+function initCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const count = dreamMode ? 200 : 80;
+  particles = [];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * (dreamMode ? 2.5 : 1.5),
+      vx: (Math.random() - 0.5) * (dreamMode ? 0.4 : 0.15),
+      vy: (Math.random() - 0.5) * (dreamMode ? 0.4 : 0.15),
+      alpha: Math.random() * 0.6 + 0.1,
+      hue: dreamMode ? Math.random() * 60 + 260 : 220 + Math.random() * 40,
+    });
+  }
+}
+ 
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${p.hue}, 80%, 75%, ${p.alpha})`;
+    ctx.fill();
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+  });
+ 
+  if (dreamMode) {
+    // draw faint connecting lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 90) {
+          ctx.beginPath();
+          ctx.strokeStyle = `hsla(280, 80%, 70%, ${0.05 * (1 - dist/90)})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+  animFrame = requestAnimationFrame(drawParticles);
+}
+ 
+window.addEventListener('resize', initCanvas);
+initCanvas();
+drawParticles();
+ 
+// ══════════════════════════════════════════
+// DREAM MODE TOGGLE
+// ══════════════════════════════════════════
+function toggleDream() {
+  dreamMode = !dreamMode;
+  document.body.classList.toggle('dream-mode', dreamMode);
+  cancelAnimationFrame(animFrame);
+  initCanvas();
+  drawParticles();
+  // Re-render results in new mode
+  if (lastResults.length) renderResults(lastResults);
+}
+ 
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let lastResults = [];
+let acIndex = -1;
+let debounceTimer = null;
+ 
+// ══════════════════════════════════════════
+// AUTOCOMPLETE
+// ══════════════════════════════════════════
+const inp = document.getElementById('search-input');
+const acList = document.getElementById('autocomplete-list');
+ 
+inp.addEventListener('input', () => {
+  const q = inp.value.trim();
+  clearTimeout(debounceTimer);
+  if (q.length < 2) { acList.classList.remove('open'); return; }
+  debounceTimer = setTimeout(() => fetchAC(q), 180);
+});
+ 
+inp.addEventListener('keydown', e => {
+  const items = acList.querySelectorAll('.ac-item');
+  if (e.key === 'ArrowDown') { acIndex = Math.min(acIndex + 1, items.length - 1); highlightAC(items); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { acIndex = Math.max(acIndex - 1, -1); highlightAC(items); e.preventDefault(); }
+  else if (e.key === 'Enter') {
+    if (acIndex >= 0 && items[acIndex]) {
+      inp.value = items[acIndex].dataset.val;
+      acList.classList.remove('open');
+      acIndex = -1;
+    }
+    doSearch();
+  } else if (e.key === 'Escape') { acList.classList.remove('open'); }
+});
+ 
+function highlightAC(items) {
+  items.forEach((el, i) => el.classList.toggle('active', i === acIndex));
+  if (acIndex >= 0) inp.value = items[acIndex].dataset.val;
+}
+ 
+async function fetchAC(q) {
+  try {
+    const res = await fetch(`/autocomplete?q=${encodeURIComponent(q)}`);
+    const suggestions = await res.json();
+    renderAC(suggestions, q);
+  } catch {}
+}
+ 
+function renderAC(items, prefix) {
+  acList.innerHTML = '';
+  acIndex = -1;
+  if (!items.length) { acList.classList.remove('open'); return; }
+  items.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'ac-item';
+    div.dataset.val = s;
+    const esc = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const highlighted = s.replace(new RegExp(`(${esc.substring(0,prefix.length)})`, 'i'),
+      '<span class="ac-match">$1</span>');
+    div.innerHTML = `<span class="ac-icon">↗</span>${highlighted}`;
+    div.addEventListener('mousedown', () => { inp.value = s; acList.classList.remove('open'); doSearch(); });
+    acList.appendChild(div);
+  });
+  acList.classList.add('open');
+}
+ 
+document.addEventListener('click', e => {
+  if (!document.getElementById('search-wrap').contains(e.target)) acList.classList.remove('open');
+});
+ 
+// ══════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════
+async function doSearch() {
+  const query = inp.value.trim();
+  if (!query) return;
+ 
+  acList.classList.remove('open');
+  showSkeleton();
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('error-msg').classList.remove('show');
+  document.getElementById('results-section').style.display = 'none';
+ 
+  // Compact hero
+  document.getElementById('hero').classList.add('compact');
+ 
+  const t0 = performance.now();
+ 
+  try {
+    const res = await fetch('/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query })
+    });
+    const data = await res.json();
+    const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+ 
+    if (data.error && (!data.results || !data.results.length)) {
+      showError(data.error);
+      hideSkeleton();
+      return;
+    }
+ 
+    lastResults = data.results || [];
+    renderResults(lastResults);
+    showMeta(data.cached, elapsed, lastResults.length);
+    fetchStats();
+  } catch (err) {
+    showError('Network error. Is the Flask server running?');
+    hideSkeleton();
+  }
+}
+ 
+// ══════════════════════════════════════════
+// RENDER RESULTS
+// ══════════════════════════════════════════
+function renderResults(results) {
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+  hideSkeleton();
+ 
+  if (!results.length) {
+    showError('No results found. Try a different keyword.');
+    return;
+  }
+ 
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('results-count').textContent = `${results.length} result${results.length !== 1 ? 's' : ''}`;
+ 
+  results.forEach((r, i) => {
+    const card = document.createElement('a');
+    card.href = r.url || '#';
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.className = 'result-card';
+    if (dreamMode && r.image) card.classList.add('has-image');
+ 
+    const emoji = ['📚','📖','📝','🔖','📄'][i] || '📄';
+    const scoreDisplay = r.score ? `<span class="score-badge">TF-IDF: ${r.score}</span>` : '';
+    const truncUrl = (r.url || '').replace('https://en.wikipedia.org/wiki/', 'wikipedia.org/wiki/');
+ 
+    if (dreamMode && r.image) {
+      // Dream mode — full-bleed image layout
+      card.innerHTML = `
+        <div class="dream-img-wrap">
+          <img class="dream-hero-img" src="${r.image}" alt="${escHtml(r.title)}" loading="lazy" onerror="this.parentElement.remove()"/>
+          <div class="dream-img-overlay"></div>
+          <div class="result-rank" style="position:absolute;top:12px;left:12px;margin:0">#${i+1}</div>
+        </div>
+        <div class="result-body">
+          <div class="result-title">${escHtml(r.title)}</div>
+          <div class="result-url">${truncUrl}</div>
+          <div class="result-summary">${escHtml(r.summary || '')}</div>
+          <div class="result-footer">${scoreDisplay}<span class="wiki-badge">📖 Wikipedia</span></div>
+        </div>`;
+    } else {
+      // Normal layout
+      const thumb = r.image
+        ? `<img class="result-thumb" src="${r.image}" alt="" loading="lazy" onerror="this.outerHTML='<div class=result-thumb-placeholder>${emoji}</div>'">`
+        : `<div class="result-thumb-placeholder">${emoji}</div>`;
+ 
+      card.innerHTML = `
+        <div class="result-rank">#${i+1}</div>
+        ${thumb}
+        <div class="result-body">
+          <div class="result-title">${escHtml(r.title)}</div>
+          <div class="result-url">${truncUrl}</div>
+          <div class="result-summary">${escHtml(r.summary || '')}</div>
+          <div class="result-footer">${scoreDisplay}<span class="wiki-badge">📖 Wikipedia</span></div>
+        </div>`;
+    }
+ 
+    list.appendChild(card);
+  });
+}
+ 
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+ 
+// ══════════════════════════════════════════
+// SKELETON / META / ERROR
+// ══════════════════════════════════════════
+function showSkeleton() {
+  const section = document.getElementById('results-section');
+  const list = document.getElementById('results-list');
+  section.style.display = 'block';
+  document.getElementById('results-count').textContent = 'Loading…';
+  list.innerHTML = Array.from({length: 5}, () => `
+    <div class="skeleton-card">
+      <div class="skel skel-rank"></div>
+      <div class="skel skel-img"></div>
+      <div class="skel-body">
+        <div class="skel skel-title"></div>
+        <div class="skel skel-url"></div>
+        <div class="skel skel-text"></div>
+        <div class="skel skel-text w80"></div>
+        <div class="skel skel-text w65"></div>
+      </div>
+    </div>`).join('');
+}
+ 
+function hideSkeleton() {
+  document.querySelectorAll('.skeleton-card').forEach(el => el.remove());
+}
+ 
+function showMeta(cached, elapsed, count) {
+  const meta = document.getElementById('search-meta');
+  if (cached) {
+    meta.innerHTML = `<span class="meta-cached">⚡ Cached result</span> · ${elapsed}s · ${count} results`;
+  } else {
+    meta.innerHTML = `<span class="meta-fresh">✓ Live fetch</span> · ${elapsed}s · ${count} results`;
+  }
+  meta.classList.add('visible');
+}
+ 
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('show');
+  document.getElementById('results-section').style.display = 'none';
+}
+ 
+// ══════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════
+async function fetchStats() {
+  try {
+    const res = await fetch('/stats');
+    const d = await res.json();
+    document.getElementById('stat-docs').textContent = d.total_docs;
+    document.getElementById('stat-index').textContent = d.index_size;
+    document.getElementById('stat-cache').textContent = d.cache_size;
+  } catch {}
+}
+ 
+fetchStats();
+</script>
+</body>
+</html>
