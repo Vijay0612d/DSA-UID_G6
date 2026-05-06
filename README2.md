@@ -23,7 +23,8 @@
 * 🌐 **HTML5, CSS3, JavaScript**: Responsive frontend with canvas animations.
 * 🧪 **Mathematics**: Logarithmic IDF scaling and vector-space scoring.
 
----
+<img width="1600" height="876" alt="WhatsApp Image 2026-05-06 at 10 13 42 PM" src="https://github.com/user-attachments/assets/ff19cc4a-9b30-45fb-86b2-5e794fe8c2d9" />
+
 
  📂 Project Structure
 ```text
