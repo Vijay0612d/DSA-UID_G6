@@ -1,0 +1,69 @@
+🌐 NexSearch: AI-Powered Wikipedia Search & Ranking System
+ 🚀 Overview
+**NexSearch** is a sophisticated mini search engine that bridges the gap between live web data and classical Information Retrieval (IR) algorithms. It fetches real-time data from Wikipedia, indexes it on the fly, and uses mathematical ranking models to provide the most relevant knowledge to the user.
+
+ 🎯 Key Features
+* 🔍 **Live Wikipedia Integration**: Fetches full article content and images via Wikipedia's API.
+* 🧠 **TF-IDF Ranking**: Uses Term Frequency-Inverse Document Frequency to determine relevance.
+* ⌨️ **Smart Autocomplete**: Powered by a Trie Data Structure for lightning-fast query suggestions.
+* ⚡ **In-Memory Caching**: Stores previous search results to provide instant responses for repeated queries.
+* ✨ **Dream Mode**: A high-end visual UI toggle that transforms results into a "living universe" starfield.
+* 📊 **Live Index Stats**: Real-time tracking of documents indexed and cache size.
+
+ 🧠 How It Works
+1.  **Query Input**: User types a query (assisted by the **Trie-based autocomplete**).
+2.  **Fetch & Scrape**: The system uses `requests` and `BeautifulSoup` to pull clean text and images from Wikipedia.
+3.  **Indexing**: The content is tokenized and added to an **Inverted Index**.
+4.  **Mathematical Ranking**: The **TF-IDF algorithm** calculates a score for every document based on the query terms.
+5.  **Result Delivery**: The top 5 ranked results are displayed with snippets, images, and relevance scores.
+
+ 🏗️ Tech Stack
+* 🐍 **Python (Flask)**: Backend logic and API routing.
+* 🥣 **BeautifulSoup4**: Web scraping and content cleaning.
+* 🌐 **HTML5, CSS3, JavaScript**: Responsive frontend with canvas animations.
+* 🧪 **Mathematics**: Logarithmic IDF scaling and vector-space scoring.
+
+---
+
+ 📂 Project Structure
+```text
+NexSearch/
+├── app.py              # Flask server, NLP logic, & Search Algorithms
+├── templates/
+│   └── index.html      # UI with Canvas particles & Dream Mode logic
+└── README.md           # Project documentation
+
+
+ 🧮 Algorithms Used in NexSearch
+
+ 🔹 1. Trie Data Structure (Prefix Tree)
+Used for the **Autocomplete** feature. It stores the `SEED_TOPICS` and previously searched terms in a tree format where each node represents a character.
+* **Purpose**: Allows $O(L)$ time complexity for lookups (where $L$ is the length of the prefix), making suggestions feel instantaneous.
+
+ 🔹 2. Inverted Indexing
+Instead of searching through every document one by one, the system builds a map of **Words → Document IDs**.
+* **Purpose**: Dramatically speeds up the search process by immediately identifying which Wikipedia pages contain the user's keywords.
+
+ 🔹 3. TF-IDF (Term Frequency-Inverse Document Frequency)
+This is the "brain" of the ranking system. It calculates weights based on two factors:
+1.  **TF (Term Frequency)**: How often a word appears in a specific document.
+2.  **IDF (Inverse Document Frequency)**: How unique a word is across the entire collection of documents.
+* **Formula**: $$Score = TF \times \log\left(\frac{N+1}{df+1}\right)$$
+* **Purpose**: Ensures that common words (like "the") don't drown out important technical terms (like "Quantum").
+
+ 🔹 4. Tokenization & RegEx Cleaning
+Uses Regular Expressions (`re`) to strip Wikipedia's citation brackets `[1]` and non-alphabetic characters.
+* **Purpose**: Normalizes data so that "Python" and "python!" are treated as the same keyword.
+
+ 🔹 5. Caching Algorithm
+A simple **Dictionary-based Lookup** that stores the results of expensive API calls.
+* **Purpose**: Reduces network latency and avoids hitting Wikipedia's rate limits for popular searches.
+
+ 📈 Advantages & Limitations
+* ✅ **Advantages**: Real-time data, scientifically accurate ranking, highly interactive UI, and zero-database setup (fully in-memory).
+* ⚠️ **Limitations**: In-memory data is lost when the server restarts; limited to Wikipedia's data structure; lacks deep semantic understanding (uses keyword matching rather than AI embeddings).
+
+ 🔮 Future Scope
+* **Persistent Storage**: Adding MongoDB or SQLite to keep the index across restarts.
+* **Neural Search**: Integrating BERT or Sentence-Transformers for semantic "meaning-based" searching.
+* **Multi-Source**: Expanding beyond Wikipedia to include news sites or academic journals.
