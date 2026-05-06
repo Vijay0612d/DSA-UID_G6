@@ -24,6 +24,9 @@
 * 🧪 **Mathematics**: Logarithmic IDF scaling and vector-space scoring.
 
 <img width="1600" height="876" alt="WhatsApp Image 2026-05-06 at 10 13 42 PM" src="https://github.com/user-attachments/assets/ff19cc4a-9b30-45fb-86b2-5e794fe8c2d9" />
+<img width="1543" height="1146" alt="WhatsApp Image 2026-05-06 at 10 23 37 PM" src="https://github.com/user-attachments/assets/eabe74e4-a451-4cbf-b3ab-18e021cf750b" />
+<img width="1600" height="861" alt="WhatsApp Image 2026-05-06 at 10 23 57 PM" src="https://github.com/user-attachments/assets/8960c084-23ed-4035-bf4b-a925dd7b7a0c" />
+<img width="1600" height="536" alt="WhatsApp Image 2026-05-06 at 10 24 16 PM" src="https://github.com/user-attachments/assets/51260268-2e27-423f-a243-a0b06a3f0b5a" />
 
 
  📂 Project Structure
